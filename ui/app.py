@@ -27,12 +27,13 @@ from werkzeug.utils import secure_filename
 from core.engine import Engine
 from core.packet_model import PacketRecord
 from stats.anomaly import Alert
+from ui.security import allowed_origins, resolve_secret_key, run_kwargs
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-packet-analyzer")
+app.config["SECRET_KEY"] = resolve_secret_key()
 app.config["UPLOAD_DIR"] = tempfile.mkdtemp(prefix="pktanalyzer-")
 # threading async mode avoids an eventlet/gevent dependency.
-socketio = SocketIO(app, async_mode="threading", cors_allowed_origins="*")
+socketio = SocketIO(app, async_mode="threading", cors_allowed_origins=allowed_origins())
 
 
 class Session:
@@ -190,4 +191,4 @@ def on_connect():
 if __name__ == "__main__":
     _ensure_emitter()
     socketio.run(app, host="127.0.0.1", port=5000, debug=False,
-                 allow_unsafe_werkzeug=True)
+                 **run_kwargs("127.0.0.1"))
