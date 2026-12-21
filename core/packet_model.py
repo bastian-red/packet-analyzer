@@ -8,7 +8,7 @@ JSON-serializable shape avoids leaking scapy objects into the rest of the app.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
 from typing import Any, Optional
 
 

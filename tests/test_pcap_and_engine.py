@@ -2,8 +2,8 @@
 
 import os
 
-from scapy.layers.l2 import Ether
 from scapy.layers.inet import IP, TCP
+from scapy.layers.l2 import Ether
 from scapy.utils import wrpcap
 
 from capture.pcap_reader import read_pcap
@@ -18,8 +18,7 @@ def _write_pcap(tmp_path, packets):
 
 
 def test_read_pcap_counts(tmp_path):
-    pkts = [Ether() / IP(src="1.1.1.1", dst="2.2.2.2") / TCP(dport=p, flags="S")
-            for p in range(5)]
+    pkts = [Ether() / IP(src="1.1.1.1", dst="2.2.2.2") / TCP(dport=p, flags="S") for p in range(5)]
     path = _write_pcap(tmp_path, pkts)
     seen = []
     n = read_pcap(path, seen.append)
@@ -31,15 +30,15 @@ def test_engine_pipeline_stats_and_alert(tmp_path):
     base = 1_700_000_000.0
     pkts = []
     for p in range(1, 21):
-        pkt = Ether() / IP(src="10.0.0.50", dst="10.0.0.9") / TCP(sport=40000 + p,
-                                                                  dport=p, flags="S")
+        pkt = (
+            Ether() / IP(src="10.0.0.50", dst="10.0.0.9") / TCP(sport=40000 + p, dport=p, flags="S")
+        )
         pkt.time = base + p * 0.001
         pkts.append(pkt)
     path = _write_pcap(tmp_path, pkts)
 
     alerts = []
-    engine = Engine(on_alert=alerts.append,
-                    anomaly_config=AnomalyConfig(port_scan_threshold=10))
+    engine = Engine(on_alert=alerts.append, anomaly_config=AnomalyConfig(port_scan_threshold=10))
     read_pcap(path, engine.process)
 
     snap = engine.stats()

@@ -10,8 +10,8 @@ from __future__ import annotations
 
 from typing import Callable, Optional
 
-from scapy.sendrecv import AsyncSniffer
 from scapy.arch import get_if_list
+from scapy.sendrecv import AsyncSniffer
 
 
 def list_interfaces() -> list[str]:

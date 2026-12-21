@@ -1,5 +1,7 @@
 # Packet Analyzer (mini Wireshark)
 
+[![CI](https://github.com/bastian-red/packet-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/bastian-red/packet-analyzer/actions/workflows/ci.yml)
+
 An educational packet sniffer and analyzer built with Python and
 [Scapy](https://scapy.net/). It captures live traffic or reads `.pcap` files,
 dissects the common protocols (Ethernet, ARP, IPv4/IPv6, ICMP, TCP, UDP, DNS,
@@ -138,6 +140,12 @@ Sliding-window threshold detectors (all thresholds configurable in
 These are intentionally simple and explainable, not a production IDS.
 
 ## Tests
+
+The test and lint tools are dev-only dependencies:
+
+```bash
+pip install -r requirements-dev.txt
+```
 
 ```bash
 pytest -q

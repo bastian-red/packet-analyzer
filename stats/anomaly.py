@@ -8,7 +8,7 @@ thresholds live in :class:`AnomalyConfig` so they can be tuned per environment.
 from __future__ import annotations
 
 from collections import defaultdict, deque
-from dataclasses import dataclass, asdict, field
+from dataclasses import asdict, dataclass
 from typing import Any, Optional
 
 from core.packet_model import PacketRecord
@@ -86,13 +86,15 @@ class AnomalyDetector:
             if known and known != rec.arp_hwsrc:
                 key = f"arp:{rec.arp_psrc}"
                 if self._cooldown_ok(key, now):
-                    alerts.append(Alert(
-                        type="arp_spoofing",
-                        severity="high",
-                        src=rec.arp_psrc,
-                        detail=f"{rec.arp_psrc} moved from {known} to {rec.arp_hwsrc}",
-                        ts=now,
-                    ))
+                    alerts.append(
+                        Alert(
+                            type="arp_spoofing",
+                            severity="high",
+                            src=rec.arp_psrc,
+                            detail=f"{rec.arp_psrc} moved from {known} to {rec.arp_hwsrc}",
+                            ts=now,
+                        )
+                    )
             self._arp_table[rec.arp_psrc] = rec.arp_hwsrc
             return alerts
 
@@ -105,14 +107,16 @@ class AnomalyDetector:
             if len(distinct_ports) > self.cfg.port_scan_threshold:
                 key = f"scan:{rec.src}"
                 if self._cooldown_ok(key, now):
-                    alerts.append(Alert(
-                        type="port_scan",
-                        severity="medium",
-                        src=rec.src,
-                        detail=f"{rec.src} probed {len(distinct_ports)} ports "
-                               f"in {self.cfg.window_seconds:.0f}s",
-                        ts=now,
-                    ))
+                    alerts.append(
+                        Alert(
+                            type="port_scan",
+                            severity="medium",
+                            src=rec.src,
+                            detail=f"{rec.src} probed {len(distinct_ports)} ports "
+                            f"in {self.cfg.window_seconds:.0f}s",
+                            ts=now,
+                        )
+                    )
 
             if rec.dst:
                 syn = self._syn[rec.dst]
@@ -121,14 +125,16 @@ class AnomalyDetector:
                 if len(syn) > self.cfg.syn_flood_threshold:
                     key = f"syn:{rec.dst}"
                     if self._cooldown_ok(key, now):
-                        alerts.append(Alert(
-                            type="syn_flood",
-                            severity="high",
-                            src=rec.src,
-                            detail=f"{len(syn)} SYNs to {rec.dst} "
-                                   f"in {self.cfg.window_seconds:.0f}s",
-                            ts=now,
-                        ))
+                        alerts.append(
+                            Alert(
+                                type="syn_flood",
+                                severity="high",
+                                src=rec.src,
+                                detail=f"{len(syn)} SYNs to {rec.dst} "
+                                f"in {self.cfg.window_seconds:.0f}s",
+                                ts=now,
+                            )
+                        )
 
         # DNS flood: many queries from one source in the window.
         if rec.proto == "DNS" and rec.dns_qr == 0 and rec.src:
@@ -138,13 +144,15 @@ class AnomalyDetector:
             if len(dns) > self.cfg.dns_flood_threshold:
                 key = f"dns:{rec.src}"
                 if self._cooldown_ok(key, now):
-                    alerts.append(Alert(
-                        type="dns_flood",
-                        severity="medium",
-                        src=rec.src,
-                        detail=f"{len(dns)} DNS queries from {rec.src} "
-                               f"in {self.cfg.window_seconds:.0f}s",
-                        ts=now,
-                    ))
+                    alerts.append(
+                        Alert(
+                            type="dns_flood",
+                            severity="medium",
+                            src=rec.src,
+                            detail=f"{len(dns)} DNS queries from {rec.src} "
+                            f"in {self.cfg.window_seconds:.0f}s",
+                            ts=now,
+                        )
+                    )
 
         return alerts

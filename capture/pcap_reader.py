@@ -9,11 +9,12 @@ playback in the web dashboard.
 from __future__ import annotations
 
 import time
-from typing import Callable, Optional
+from typing import Any, Callable, Optional
 
 from scapy.utils import PcapReader
 
-PacketHandler = Callable[[object], None]
+# The handler's return value is ignored (Engine.process returns its result).
+PacketHandler = Callable[[Any], object]
 
 
 def read_pcap(path: str, prn: PacketHandler, count: Optional[int] = None) -> int:

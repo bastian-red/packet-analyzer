@@ -121,6 +121,7 @@ def index():
 @app.route("/api/interfaces")
 def api_interfaces():
     from capture.live import list_interfaces
+
     return jsonify(list_interfaces())
 
 
@@ -134,6 +135,7 @@ def api_stats():
 @app.route("/capture/start", methods=["POST"])
 def capture_start():
     from capture.live import LiveCapture
+
     data = request.get_json(silent=True) or {}
     iface = data.get("iface") or None
     bpf = data.get("bpf") or None
@@ -143,8 +145,7 @@ def capture_start():
     try:
         cap.start()
     except PermissionError:
-        return jsonify({"ok": False,
-                        "error": "live capture needs root/CAP_NET_RAW"}), 403
+        return jsonify({"ok": False, "error": "live capture needs root/CAP_NET_RAW"}), 403
     except Exception as exc:  # pragma: no cover - environment dependent
         return jsonify({"ok": False, "error": str(exc)}), 400
     session.live = cap
@@ -171,8 +172,8 @@ def upload():
 
     def worker() -> None:
         from capture.pcap_reader import replay_pcap
-        replay_pcap(path, engine.process, paced=paced,
-                    stop_flag=session.stop_requested)
+
+        replay_pcap(path, engine.process, paced=paced, stop_flag=session.stop_requested)
         if session.engine is not None:
             socketio.emit("stats", session.engine.stats())
         socketio.emit("done", {"source": session.source})
@@ -190,5 +191,4 @@ def on_connect():
 
 if __name__ == "__main__":
     _ensure_emitter()
-    socketio.run(app, host="127.0.0.1", port=5000, debug=False,
-                 **run_kwargs("127.0.0.1"))
+    socketio.run(app, host="127.0.0.1", port=5000, debug=False, **run_kwargs("127.0.0.1"))

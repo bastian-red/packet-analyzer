@@ -23,9 +23,15 @@ from stats.anomaly import Alert
 
 # ANSI colors keyed by protocol label; only used when stdout is a TTY.
 _COLORS = {
-    "ARP": "\033[35m", "IPv4": "\033[37m", "IPv6": "\033[37m",
-    "ICMP": "\033[36m", "TCP": "\033[32m", "UDP": "\033[34m",
-    "DNS": "\033[33m", "HTTP": "\033[33m", "UNKNOWN": "\033[90m",
+    "ARP": "\033[35m",
+    "IPv4": "\033[37m",
+    "IPv6": "\033[37m",
+    "ICMP": "\033[36m",
+    "TCP": "\033[32m",
+    "UDP": "\033[34m",
+    "DNS": "\033[33m",
+    "HTTP": "\033[33m",
+    "UNKNOWN": "\033[90m",
 }
 _RESET = "\033[0m"
 _RED = "\033[31m"
@@ -60,8 +66,10 @@ def _print_row(rec: PacketRecord, color: bool) -> None:
 def _print_stats(engine: Engine) -> None:
     snap = engine.stats()
     print("\n=== Statistics ===")
-    print(f"packets={snap['total_packets']}  bytes={snap['total_bytes']}  "
-          f"duration={snap['duration']}s  pps={snap['pps']}  bps={snap['bps']}")
+    print(
+        f"packets={snap['total_packets']}  bytes={snap['total_bytes']}  "
+        f"duration={snap['duration']}s  pps={snap['pps']}  bps={snap['bps']}"
+    )
     print("protocols:")
     for proto, count in snap["protocols"].items():
         print(f"  {proto:<8} {count}")
@@ -95,6 +103,7 @@ def run(args: argparse.Namespace) -> int:
 
     if args.command == "read":
         from capture.pcap_reader import read_pcap
+
         try:
             read_pcap(args.pcap, engine.process, count=args.limit)
         except FileNotFoundError:
@@ -102,6 +111,7 @@ def run(args: argparse.Namespace) -> int:
             return 1
     else:  # live
         from capture.live import LiveCapture
+
         captured = {"n": 0}
 
         def prn(pkt) -> None:

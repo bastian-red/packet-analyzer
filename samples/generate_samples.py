@@ -11,9 +11,9 @@ from __future__ import annotations
 
 import os
 
-from scapy.layers.l2 import Ether, ARP
-from scapy.layers.inet import IP, TCP, UDP, ICMP
 from scapy.layers.dns import DNS, DNSQR
+from scapy.layers.inet import ICMP, IP, TCP, UDP
+from scapy.layers.l2 import ARP, Ether
 from scapy.packet import Raw
 from scapy.utils import wrpcap
 
@@ -32,26 +32,26 @@ def _stamp(packets, start=1_700_000_000.0, step=0.01):
 def build_demo():
     eth = Ether(src=MAC_A, dst=MAC_B)
     pkts = [
-        eth / ARP(op=1, psrc="192.168.1.10", pdst="192.168.1.1",
-                  hwsrc=MAC_A),
-        eth / ARP(op=2, psrc="192.168.1.1", pdst="192.168.1.10",
-                  hwsrc=MAC_B),
-        eth / IP(src="192.168.1.10", dst="8.8.8.8")
-            / UDP(sport=51000, dport=53)
-            / DNS(rd=1, qr=0, qd=DNSQR(qname="example.com")),
-        eth / IP(src="8.8.8.8", dst="192.168.1.10")
-            / UDP(sport=53, dport=51000)
-            / DNS(qr=1, qd=DNSQR(qname="example.com")),
-        eth / IP(src="192.168.1.10", dst="93.184.216.34")
-            / TCP(sport=51001, dport=80, flags="S"),
-        eth / IP(src="93.184.216.34", dst="192.168.1.10")
-            / TCP(sport=80, dport=51001, flags="SA"),
-        eth / IP(src="192.168.1.10", dst="93.184.216.34")
-            / TCP(sport=51001, dport=80, flags="PA")
-            / Raw(load=b"GET /index.html HTTP/1.1\r\nHost: example.com\r\n\r\n"),
-        eth / IP(src="93.184.216.34", dst="192.168.1.10")
-            / TCP(sport=80, dport=51001, flags="PA")
-            / Raw(load=b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nhi"),
+        eth / ARP(op=1, psrc="192.168.1.10", pdst="192.168.1.1", hwsrc=MAC_A),
+        eth / ARP(op=2, psrc="192.168.1.1", pdst="192.168.1.10", hwsrc=MAC_B),
+        eth
+        / IP(src="192.168.1.10", dst="8.8.8.8")
+        / UDP(sport=51000, dport=53)
+        / DNS(rd=1, qr=0, qd=DNSQR(qname="example.com")),
+        eth
+        / IP(src="8.8.8.8", dst="192.168.1.10")
+        / UDP(sport=53, dport=51000)
+        / DNS(qr=1, qd=DNSQR(qname="example.com")),
+        eth / IP(src="192.168.1.10", dst="93.184.216.34") / TCP(sport=51001, dport=80, flags="S"),
+        eth / IP(src="93.184.216.34", dst="192.168.1.10") / TCP(sport=80, dport=51001, flags="SA"),
+        eth
+        / IP(src="192.168.1.10", dst="93.184.216.34")
+        / TCP(sport=51001, dport=80, flags="PA")
+        / Raw(load=b"GET /index.html HTTP/1.1\r\nHost: example.com\r\n\r\n"),
+        eth
+        / IP(src="93.184.216.34", dst="192.168.1.10")
+        / TCP(sport=80, dport=51001, flags="PA")
+        / Raw(load=b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nhi"),
         eth / IP(src="192.168.1.10", dst="192.168.1.1") / ICMP(),
         eth / IP(src="192.168.1.1", dst="192.168.1.10") / ICMP(type=0),
     ]

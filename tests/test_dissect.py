@@ -1,8 +1,8 @@
 """Parser tests: craft packets in memory (no privileges) and check fields."""
 
-from scapy.layers.l2 import Ether, ARP
-from scapy.layers.inet import IP, TCP, UDP, ICMP
 from scapy.layers.dns import DNS, DNSQR
+from scapy.layers.inet import ICMP, IP, TCP, UDP
+from scapy.layers.l2 import ARP, Ether
 from scapy.packet import Raw
 
 from parsers.dissect import dissect
@@ -25,9 +25,12 @@ def test_arp_reply_fields():
 
 
 def test_dns_query():
-    pkt = (Ether() / IP(src="1.1.1.1", dst="8.8.8.8")
-           / UDP(sport=5000, dport=53)
-           / DNS(qr=0, qd=DNSQR(qname="example.org")))
+    pkt = (
+        Ether()
+        / IP(src="1.1.1.1", dst="8.8.8.8")
+        / UDP(sport=5000, dport=53)
+        / DNS(qr=0, qd=DNSQR(qname="example.org"))
+    )
     rec = dissect(pkt, 3)
     assert rec.proto == "DNS"
     assert rec.dns_qr == 0
@@ -45,8 +48,12 @@ def test_tcp_syn_flags():
 
 def test_http_request_detected():
     payload = b"GET /path HTTP/1.1\r\nHost: site.test\r\n\r\n"
-    pkt = (Ether() / IP(src="1.2.3.4", dst="5.6.7.8")
-           / TCP(sport=4444, dport=80, flags="PA") / Raw(load=payload))
+    pkt = (
+        Ether()
+        / IP(src="1.2.3.4", dst="5.6.7.8")
+        / TCP(sport=4444, dport=80, flags="PA")
+        / Raw(load=payload)
+    )
     rec = dissect(pkt, 5)
     assert rec.proto == "HTTP"
     assert rec.http_method == "GET"

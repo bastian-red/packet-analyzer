@@ -11,18 +11,25 @@ from __future__ import annotations
 
 import time
 
-from scapy.layers.l2 import Ether, ARP
-from scapy.layers.inet import IP, TCP, UDP, ICMP
-from scapy.layers.inet6 import IPv6
 from scapy.layers.dns import DNS
+from scapy.layers.inet import ICMP, IP, TCP, UDP
+from scapy.layers.inet6 import IPv6
+from scapy.layers.l2 import ARP, Ether
 from scapy.packet import Raw
 
 from core.packet_model import PacketRecord
 
 # HTTP request methods used to recognize plaintext HTTP in a TCP payload.
 _HTTP_METHODS = (
-    b"GET", b"POST", b"PUT", b"DELETE", b"HEAD",
-    b"OPTIONS", b"PATCH", b"TRACE", b"CONNECT",
+    b"GET",
+    b"POST",
+    b"PUT",
+    b"DELETE",
+    b"HEAD",
+    b"OPTIONS",
+    b"PATCH",
+    b"TRACE",
+    b"CONNECT",
 )
 
 # Human-readable order for TCP flag letters.
@@ -99,8 +106,11 @@ def dissect(pkt, no: int = 0) -> PacketRecord:
         rec.arp_op = _ARP_OPS.get(int(arp.op), str(arp.op))
         rec.arp_psrc = arp.psrc or ""
         rec.arp_hwsrc = arp.hwsrc or ""
-        rec.info = f"{rec.arp_op} {arp.pdst} tell {arp.psrc}" if int(arp.op) == 1 \
+        rec.info = (
+            f"{rec.arp_op} {arp.pdst} tell {arp.psrc}"
+            if int(arp.op) == 1
             else f"{arp.psrc} is-at {arp.hwsrc}"
+        )
         return rec
 
     # Network layer addresses.
@@ -131,8 +141,7 @@ def dissect(pkt, no: int = 0) -> PacketRecord:
             rec.proto = "HTTP"
             rec.http_method = method
             rec.http_host = host
-            rec.info = f"{method} {host}".strip() if method != "RESPONSE" \
-                else "HTTP response"
+            rec.info = f"{method} {host}".strip() if method != "RESPONSE" else "HTTP response"
         else:
             rec.info = f"{rec.sport} -> {rec.dport} [{rec.tcp_flags}]"
         return rec
