@@ -115,6 +115,17 @@ Try `samples/portscan.pcap` to see a port-scan alert appear in the alerts panel.
 The dashboard loads Socket.IO and Chart.js from public CDNs, so the browser needs
 internet access for those two assets.
 
+### Docker
+
+```bash
+docker compose up --build        # then open http://127.0.0.1:5000
+```
+
+The container runs the dashboard under gunicorn as an unprivileged user with every
+capability dropped, and the port is published on loopback only. Load a `.pcap` from the
+browser to analyze it. Live capture is not available there (it needs `CAP_NET_RAW` and the
+host's interfaces); use the local install for that.
+
 ## Live capture privileges
 
 Raw packet capture needs `CAP_NET_RAW`. Either run with `sudo`, or grant the
